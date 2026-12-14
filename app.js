@@ -169,6 +169,8 @@
     boutonVoix.hidden = !voixPossible();
     const ecouter = ecran.querySelector('.ecouter');
     if (ecouter) ecouter.hidden = !voixPossible();
+    const aide = ecran.querySelector('.aide-voix');
+    if (aide) aide.hidden = voixPossible();
   }
 
   function choixAge(niveau, choisir) {
@@ -321,6 +323,13 @@
     b.hidden = !invitation;
     return b;
   }
+  // Quand l'appareil n'a pas de voix dans la langue choisie, on explique comment l'ajouter.
+  function aideVoix() {
+    const aide = el('details', 'aide-voix', null, el('summary', null, T.voixAbsente),
+      el('ul', null, null, ...T.aideVoix.map((etape) => el('li', null, etape))));
+    aide.hidden = voixPossible();
+    return aide;
+  }
   function majInstallation(demande) {
     invitation = demande;
     const b = ecran.querySelector('.installer');
@@ -368,7 +377,7 @@
       themes.append(b);
     });
     const menu = el('nav', 'menu', null, changer,
-      el('h2', null, T.titreThemes), themes, el('h2', null, T.titreAge), ages, boutonLangue(accueil), boutonInstaller());
+      el('h2', null, T.titreThemes), themes, el('h2', null, T.titreAge), ages, boutonLangue(accueil), boutonInstaller(), aideVoix());
     menu.setAttribute('aria-label', T.menu);
     const titre = el('div', 'titre', null, el('h1', null, T.accueil),
       boutonEcouter(() => presenterJeux(jeux, [...grille.children])));
