@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jeux Math</title>
+  <meta name="theme-color" content="#1d2b64">
+  <meta name="apple-mobile-web-app-title" content="Jeux Math">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icones/icone-192.png">
+  <link rel="apple-touch-icon" href="icones/icone-iphone-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="barre">
+    <button id="retour" class="bouton-barre" hidden>← Jeux</button>
+    <span id="marque" class="marque">Jeux Math</span>
+    <span class="espace"></span>
+    <span id="total" class="total"></span>
+    <button id="voix" class="bouton-barre" aria-pressed="true">Voix : oui</button>
+    <button id="son" class="bouton-barre" aria-pressed="true">Son : oui</button>
+  </header>
+  <main id="ecran"></main>
+  <script src="textes.js"></script>
+  <script src="questions.js"></script>
+  <script src="dessins.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
