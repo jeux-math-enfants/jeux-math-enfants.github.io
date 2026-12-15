@@ -3,7 +3,7 @@
 // Si vous ajoutez un fichier à l'application, ajoutez-le aussi à cette liste.
 const CACHE = 'jeux-math';
 const FICHIERS = [
-  './', 'index.html', 'style.css', 'textes.js', 'questions.js', 'dessins.js', 'app.js',
+  './', 'index.html', 'style.css', 'textes.js', 'parole.js', 'voix-ar.js', 'questions.js', 'dessins.js', 'app.js',
   'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png',
   'icones/icone-masque-512.png', 'icones/icone-iphone-180.png',
 ];

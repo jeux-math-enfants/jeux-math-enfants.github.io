@@ -126,6 +126,8 @@
 
   const ar = {
     sens: 'rtl', voix: ['ar-MA', 'ar'],
+    enregistrements: 'voix-ar.js', // utilisés si l'appareil n'a pas de voix arabe (voir outils/voix-arabe)
+    creditVoix: 'الصوت المسجَّل: ClArTTS (CC BY 4.0)',
     marque: 'ألعاب الرياضيات', retour: '→ الألعاب', accueil: 'ماذا نلعب؟',
     ages: ['5-6 سنوات', '7-8 سنوات', '9-11 سنة'].map((t) => t.replace(/^\S+/, g)), choisirAge: 'اختر عمرك',
     sonOui: 'الصوت: نعم', sonNon: 'الصوت: لا', voixOui: 'القراءة: نعم', voixNon: 'القراءة: لا',

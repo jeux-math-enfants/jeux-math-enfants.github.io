@@ -69,18 +69,84 @@
   }
   // Certains téléphones renvoient une liste vide alors que la voix marche :
   // on ne renonce que si des voix existent et qu'aucune ne parle la langue choisie.
-  const voixPossible = () => !!synthese && (synthese.getVoices().length === 0 || !!voixLangue());
+  const voixPossible = () => !!T.enregistrements
+    || (!!synthese && (synthese.getVoices().length === 0 || !!voixLangue()));
+  // Sans voix sur l'appareil, on joue les phrases enregistrées (en arabe).
+  const enregistree = () => !!T.enregistrements && !(synthese && voixLangue());
+
+  let chargement = null, sources = [], lecture = 0;
+  const decodes = new Map();
+  function chargerVoix() {
+    if (!chargement) {
+      chargement = new Promise((ok, echec) => {
+        const script = document.createElement('script');
+        script.src = T.enregistrements;
+        script.onload = () => {
+          const { index, son } = window.VoixEnregistree;
+          ok({ index, octets: Uint8Array.from(atob(son), (c) => c.charCodeAt(0)) });
+        };
+        script.onerror = () => { script.remove(); chargement = null; echec(new Error('voix non chargée')); };
+        document.head.append(script);
+      });
+    }
+    return chargement;
+  }
+  async function extrait(cle, { index, octets }) {
+    // Un morceau inconnu (un prénom, par exemple) est raccourci jusqu'à trouver un enregistrement.
+    let connue = cle;
+    while (connue && !index[connue]) connue = connue.split(' ').slice(0, -1).join(' ');
+    if (!connue) { console.warn('Pas enregistré :', cle); return null; }
+    if (!decodes.has(connue)) {
+      const [debut, taille] = index[connue];
+      decodes.set(connue, await audio.decodeAudioData(octets.slice(debut, debut + taille).buffer));
+    }
+    return decodes.get(connue);
+  }
+  // phrases : [{ texte, debut, fin }], jouées l'une après l'autre.
+  async function jouerPhrases(phrases) {
+    const moi = ++lecture;
+    try {
+      audio = audio || new AudioContext();
+      if (audio.state === 'suspended') await audio.resume();
+      const voix = await chargerVoix();
+      for (const phrase of phrases) {
+        const morceaux = decouperParole(enMots(phrase.texte));
+        const sons = await Promise.all(morceaux.map((m) => extrait(m.cle, voix)));
+        if (moi !== lecture) return;
+        phrase.debut?.();
+        let quand = audio.currentTime + 0.03;
+        sons.forEach((son, i) => {
+          if (!son) return;
+          const source = audio.createBufferSource();
+          source.buffer = son;
+          source.connect(audio.destination);
+          source.start(quand);
+          sources.push(source);
+          quand += son.duration + 0.04 + morceaux[i].pause;
+        });
+        await new Promise((suite) => setTimeout(suite, (quand - audio.currentTime) * 1000));
+        phrase.fin?.();
+        if (moi !== lecture) return;
+      }
+    } catch { /* pas de son disponible : le jeu continue */ }
+  }
   function enMots(texte) {
     return T.enMots.reduce((t, [signe, mot]) => t.replace(signe, mot), texte).replace(/\s+/g, ' ').trim();
   }
   function taire() {
     clearTimeout(attente);
     if (synthese) synthese.cancel();
+    lecture++;
+    sources.forEach((s) => { try { s.stop(); } catch { /* déjà fini */ } });
+    sources = [];
   }
   function lire(texte, delai = 80) {
     taire();
     if (!voixPossible() || !texte) return;
-    attente = setTimeout(() => synthese.speak(creerPhrase(texte)), delai);
+    attente = setTimeout(() => {
+      if (enregistree()) jouerPhrases([{ texte }]);
+      else synthese.speak(creerPhrase(texte));
+    }, delai);
   }
   function creerPhrase(texte) {
     const phrase = new SpeechSynthesisUtterance(enMots(texte));
@@ -95,16 +161,21 @@
     taire();
     if (!voixPossible()) return;
     attente = setTimeout(() => {
-      synthese.speak(creerPhrase(T.accueil));
-      jeux.forEach((jeu, i) => {
-        const phrase = creerPhrase(`${T.jeux[jeu.id].nom}. ${T.jeux[jeu.id].but}.`);
-        phrase.onstart = () => {
+      const phrases = [{ texte: T.accueil }, ...jeux.map((jeu, i) => ({
+        texte: `${T.jeux[jeu.id].nom}. ${T.jeux[jeu.id].but}.`,
+        debut: () => {
           cartes[i].classList.add('parle');
           cartes[i].scrollIntoView({ block: 'nearest' });
-        };
-        phrase.onend = phrase.onerror = () => cartes[i].classList.remove('parle');
+        },
+        fin: () => cartes[i].classList.remove('parle'),
+      }))];
+      if (enregistree()) { jouerPhrases(phrases); return; }
+      for (const { texte, debut, fin } of phrases) {
+        const phrase = creerPhrase(texte);
+        if (debut) phrase.onstart = debut;
+        if (fin) phrase.onend = phrase.onerror = fin;
         synthese.speak(phrase);
-      });
+      }
     }, 80);
   }
   // Lecture automatique : seulement si la voix est activée. Le délai laisse finir le petit son.
@@ -378,6 +449,8 @@
     });
     const menu = el('nav', 'menu', null, changer,
       el('h2', null, T.titreThemes), themes, el('h2', null, T.titreAge), ages, boutonLangue(accueil), boutonInstaller(), aideVoix());
+    if (T.creditVoix) menu.append(el('p', 'credit', T.creditVoix));
+    if (enregistree()) chargerVoix().catch(() => { /* on réessaiera à la première lecture */ });
     menu.setAttribute('aria-label', T.menu);
     const titre = el('div', 'titre', null, el('h1', null, T.accueil),
       boutonEcouter(() => presenterJeux(jeux, [...grille.children])));
