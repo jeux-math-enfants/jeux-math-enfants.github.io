@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.jeuxmathenfants",
+    "sha256_cert_fingerprints": [
+      "B7:34:39:58:F5:E7:9C:55:A2:A1:38:3E:77:AE:1B:5C:1E:4D:9C:E2:1C:63:DE:9D:5A:CE:65:DB:E2:29:06:98"
+    ]
+  }
+}]
