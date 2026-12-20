@@ -71,8 +71,9 @@
   // on ne renonce que si des voix existent et qu'aucune ne parle la langue choisie.
   const voixPossible = () => !!T.enregistrements
     || (!!synthese && (synthese.getVoices().length === 0 || !!voixLangue()));
-  // Sans voix sur l'appareil, on joue les phrases enregistrées (en arabe).
-  const enregistree = () => !!T.enregistrements && !(synthese && voixLangue());
+  // En arabe, on joue les phrases enregistrées. La voix de l'appareil ne sert que si elles ne se chargent pas.
+  let voixIntrouvable = false;
+  const enregistree = () => !!T.enregistrements && !(voixIntrouvable && synthese && voixLangue());
 
   let chargement = null, sources = [], lecture = 0;
   const decodes = new Map();
@@ -85,7 +86,12 @@
           const { index, son } = window.VoixEnregistree;
           ok({ index, octets: Uint8Array.from(atob(son), (c) => c.charCodeAt(0)) });
         };
-        script.onerror = () => { script.remove(); chargement = null; echec(new Error('voix non chargée')); };
+        script.onerror = () => {
+          script.remove();
+          chargement = null;
+          voixIntrouvable = true;
+          echec(new Error('voix non chargée'));
+        };
         document.head.append(script);
       });
     }
