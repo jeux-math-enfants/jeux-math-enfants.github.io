@@ -296,7 +296,8 @@ body { padding-bottom: 84px; }
   .ages { flex-wrap: nowrap; gap: 8px; }
   .age { flex: 1; padding: 0 4px; white-space: nowrap; font-size: 1rem; }
   .reponse { padding: 0 6px; }
-  .monnaie .reponse { font-size: 1.5rem; }
+  .monnaie .reponse, .heure .reponse { font-size: 1.5rem; }
+  .heure .reponse { white-space: nowrap; }
   .apercu .dessin:not(:only-child) { height: 40px; }
   .apercu .dessin { max-height: 70px; }
   .apercu .piece { width: 40px; height: 40px; border-width: 3px; font-size: 1rem; }
