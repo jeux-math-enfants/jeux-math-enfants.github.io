@@ -56,7 +56,7 @@
     indiceArgent: 'Commence par la plus grande valeur, puis ajoute les autres.',
     indiceRendre: (prix, paye) => `Pars de ${prix} et avance jusqu’à ${paye}.`,
     menu: 'Menu', themes: { tous: 'Tous les jeux', nombres: 'Nombres', logique: 'Logique', mesures: 'Formes et mesures' },
-    titreThemes: 'Jeux', installer: 'Installer l’application',
+    titreThemes: 'Jeux', installer: 'Installer l’application', confidentialite: 'Confidentialité',
     voixAbsente: 'Pas de voix française ? Voici comment l’ajouter',
     aideVoix: [
       'Android : dans les Paramètres, cherchez « synthèse vocale ». Choisissez le moteur Google, puis la roue dentée, « Installer les données vocales » et « Français ».',
@@ -176,7 +176,7 @@
     indiceArgent: 'ابدأ بالقيمة الأكبر ثم أضف الباقي.',
     indiceRendre: (prix, paye) => `ابدأ من ${prix} وتقدّم حتى ${paye}.`,
     menu: 'القائمة', themes: { tous: 'كل الألعاب', nombres: 'الأعداد', logique: 'المنطق', mesures: 'الأشكال والقياس' },
-    titreThemes: 'الألعاب', installer: 'تثبيت التطبيق',
+    titreThemes: 'الألعاب', installer: 'تثبيت التطبيق', confidentialite: 'سياسة الخصوصية',
     voixAbsente: 'لا يوجد صوت عربي؟ إليك طريقة إضافته',
     aideVoix: [
       'أندرويد: ابحث في الإعدادات عن «تحويل النص إلى كلام». اختر محرك Google، ثم اضغط على الترس، ثم «تثبيت بيانات الصوت»، ثم «العربية».',

@@ -456,6 +456,9 @@
     const menu = el('nav', 'menu', null, changer,
       el('h2', null, T.titreThemes), themes, el('h2', null, T.titreAge), ages, boutonLangue(accueil), boutonInstaller(), aideVoix());
     if (T.creditVoix) menu.append(el('p', 'credit', T.creditVoix));
+    const confidentialite = el('a', 'credit lien-confidentialite', T.confidentialite);
+    confidentialite.href = `confidentialite.html${T.sens === 'rtl' ? '#ar' : ''}`;
+    menu.append(el('p', 'credit', null, confidentialite));
     if (enregistree()) chargerVoix().catch(() => { /* on réessaiera à la première lecture */ });
     menu.setAttribute('aria-label', T.menu);
     const titre = el('div', 'titre', null, el('h1', null, T.accueil),

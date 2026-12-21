@@ -110,6 +110,7 @@ body { padding-bottom: 84px; }
 .theme[aria-pressed="true"] { background: var(--encre); color: #fff; }
 .theme.tous::before { border: 2px solid var(--encre); }
 .credit { margin: 14px 0 0; font-size: .85rem; color: var(--encre-douce); }
+.credit a { color: inherit; }
 .aide-voix { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: #fff3cf; font-size: 1rem; line-height: 1.5; }
 .aide-voix summary { cursor: pointer; font-weight: 700; }
 .aide-voix ul { margin: 10px 0 0; padding-inline-start: 20px; }
